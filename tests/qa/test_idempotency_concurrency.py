@@ -72,13 +72,18 @@ def test_runs_execute_concurrently_but_bounded(corridor_url):
         max_running, deadline = 0, time.monotonic() + 120
         h = c.get("/health")
         assert h.status_code == 200 and h.elapsed.total_seconds() < 1.0
-        while True:
-            states = [c.get(f"/api/v1/runs/{rid}").json()["status"] for rid in run_ids]
-            max_running = max(max_running, states.count("running"))
-            if all(s in TERMINAL_RUN for s in states):
-                break
-            assert time.monotonic() < deadline, states
-            time.sleep(0.05)
+        # Sample all six statuses in ONE query: reading them one by one over HTTP is not a snapshot, so a run
+        # finishing and the next starting during one sweep were both counted as running (false 3-4 > 2).
+        with psycopg.connect(corridor_url, autocommit=True) as conn:
+            while True:
+                states = [r[0] for r in conn.execute(
+                    "SELECT status FROM ops.agent_run WHERE id = ANY(%s::uuid[])", (run_ids,)).fetchall()]
+                assert len(states) == len(run_ids), states
+                max_running = max(max_running, states.count("running"))
+                if all(s in TERMINAL_RUN for s in states):
+                    break
+                assert time.monotonic() < deadline, states
+                time.sleep(0.05)
         assert max_running <= MAX_CONCURRENT, max_running
         seen = c.app.state.runner.max_running_seen            # the runner's own high-water mark
         assert seen == MAX_CONCURRENT, f"runs were not executed concurrently (max {seen})"
