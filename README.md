@@ -110,6 +110,36 @@ The API runs with `RAILMIND_LLM_MODE=mock`, a scripted offline policy, so it mak
 - Access is local only, at http://127.0.0.1:8080. To reach it from another machine, use an SSH tunnel to this PC (`ssh -L 8080:127.0.0.1:8080 <user>@<this-pc>`). That needs the Windows *OpenSSH Server* optional feature.
 - To check after a reboot, run `stack.ps1 verify`.
 
+### Continuous deployment (GitHub → this PC, pull-based)
+GitHub never connects to this PC. Each step hands over to the next:
+1. A push to `main` runs CI: tests, frontend build and secret scan.
+2. If CI passes, CI publishes `ghcr.io/khushalkhare/railmind-api` and `railmind-frontend` tagged with the commit SHA.
+3. The `promote` job, which runs in the `production` environment, moves the `stable` tag to that commit.
+4. On this PC, a scheduled task checks for a new `stable` release every 5 minutes and when you sign in.
+
+When it finds a new release, the scheduled task:
+1. Pulls the new images.
+2. Backs up the database to `data/backups/railmind_pre_deploy_*.dump` (the last 5 are kept).
+3. Applies migrations with the new image.
+4. Recreates only `api` and `frontend`.
+5. Runs `stack.ps1 verify`. If that fails, it rolls back to the previous images.
+
+Migrations are not undone by a rollback. They are additive, and the backup is kept.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 install    # register the task (current user, no password stored)
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 check      # run one cycle now
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 status     # deployed revision, task state, last log lines
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 uninstall
+```
+- **One-time setup.** The PC must be able to pull the images. Either:
+  - make both packages public on GitHub (profile → Packages → package → Package settings → Change visibility); or
+  - run `docker login ghcr.io` with a personal access token that has only `read:packages`.
+- **Optional approval gate.** Add required reviewers to the `production` environment (repo → Settings → Environments). Each release then waits for your approval before it reaches this PC.
+- **When it skips.** The task does nothing while Docker is not running or after `stack.ps1 down`.
+- **`stack.ps1 up` keeps the deployed release.** To run your local checkout instead, use `stack.ps1 up -Local`. Run `deploy.ps1 uninstall` first, or the task puts the `stable` release back within 5 minutes.
+- **Log:** `logs/deploy/deploy.log`. **State:** `data/deploy/state.json`.
+
 The API contract is published as `docs/openapi.json` (also served at `/docs` on the running API). Frontend details: `frontend/README.md`.
 
 ## Data and licence

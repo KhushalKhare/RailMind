@@ -7,12 +7,14 @@
   powershell -ExecutionPolicy Bypass -File scripts\stack.ps1 verify  # service checks, exit 1 on failure
   powershell -ExecutionPolicy Bypass -File scripts\stack.ps1 demo    # end-to-end mocked demonstration, exit 1 on failure
   powershell -ExecutionPolicy Bypass -File scripts\stack.ps1 down    # stop app + monitoring; volumes and data kept
+  powershell -ExecutionPolicy Bypass -File scripts\stack.ps1 up -Local  # build api/frontend from this checkout even
+                                                                         # when scripts\deploy.ps1 has deployed a release
 
   The postgres service is never stopped, recreated or reset. The API key is generated once into
   secrets/railmind_api_key.txt (git-ignored) and never printed. The API runs with RAILMIND_LLM_MODE=mock:
   no paid LLM calls. Disruptions are SIMULATED; a decision is recorded only, no railway operation is executed.
 #>
-param([ValidateSet("up", "verify", "demo", "down")][string]$Action = "verify")
+param([ValidateSet("up", "verify", "demo", "down")][string]$Action = "verify", [switch]$Local)
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
@@ -96,7 +98,17 @@ switch ($Action) {
         Invoke-Compose @("up", "-d", "postgres")                      # no-op if already running
         $env:PYTHONPATH = Join-Path $Root "src"
         & $Py (Join-Path $Root "scripts\api\db_prepare.py"); if ($LASTEXITCODE -ne 0) { throw "migration step failed" }
-        Invoke-Compose (@("up", "-d", "--build") + $Services)
+        $deployed = Join-Path $Root "data\deploy\state.json"   # written by scripts\deploy.ps1
+        if ((Test-Path $deployed) -and -not $Local) {
+            # keep the deployed ghcr.io release instead of rebuilding (and so reverting) api/frontend
+            $st = Get-Content $deployed -Raw | ConvertFrom-Json
+            $env:RAILMIND_API_IMAGE = $st.api; $env:RAILMIND_FRONTEND_IMAGE = $st.frontend
+            Write-Host "using deployed release $($st.revision) (pass -Local to build this checkout)"
+            Invoke-Compose (@("up", "-d", "--build") + @($Services | Where-Object { $_ -notin @("api", "frontend") }))
+            Invoke-Compose @("up", "-d", "--no-build", "api", "frontend")
+        } else {
+            Invoke-Compose (@("up", "-d", "--build") + $Services)
+        }
         if (-not (Wait-Healthy)) { Invoke-Compose @("ps"); throw "services did not become healthy" }
         Write-Host "healthy:"
         Write-Host "  Frontend   $Web"

@@ -125,7 +125,7 @@ services:
     build:
       context: .
       dockerfile: docker/api/Dockerfile
-    image: railmind-api:0.2.0
+    image: ${RAILMIND_API_IMAGE:-railmind-api:0.2.0}          # scripts/deploy.ps1 sets the ghcr.io release
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:?set in .env}:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/${POSTGRES_DB:?set in .env}
@@ -158,7 +158,7 @@ services:
   frontend:
     profiles: [app]
     build: ./frontend
-    image: railmind-frontend:0.1.0
+    image: ${RAILMIND_FRONTEND_IMAGE:-railmind-frontend:0.1.0}  # scripts/deploy.ps1 sets the ghcr.io release
     restart: unless-stopped
     environment:
       RAILMIND_API_KEY: ${RAILMIND_API_KEY:-}   # added server-side by nginx; never in the browser bundle

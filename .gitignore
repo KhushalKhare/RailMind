@@ -51,3 +51,6 @@ data/interim/
 # stray files from an earlier mistyped git command (delete locally when convenient)
 /--exclude-standard
 /-files --others --exclude-standard
+
+# CD state written by scripts/deploy.ps1 (image digests, lock)
+data/deploy/
