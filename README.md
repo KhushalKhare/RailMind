@@ -95,7 +95,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stack.ps1 down     # stop; data
 | Prometheus | http://127.0.0.1:9090 |
 | Jaeger | http://127.0.0.1:16686 |
 
-All ports are bound to `127.0.0.1`. To use RailMind from another machine, open an SSH tunnel. See [SECURITY.md](SECURITY.md).
+All ports are bound to `127.0.0.1`. To use RailMind from another machine, open an SSH tunnel.
 
 ## Tests
 
