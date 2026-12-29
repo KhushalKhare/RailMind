@@ -1,0 +1,64 @@
+{
+ "version": "2.0.0",
+ "oracle_version": "2.0.0",
+ "service_date": "2027-01-07",
+ "source_zip_sha256": "e52ac8e958146bf4dd5aa8f213374943798c658bec0b167b207fc8bb632087e3",
+ "seed": 20270107,
+ "min_transfer_min": 3,
+ "max_hold_min": 5,
+ "synthetic_demand": {
+  "transfer": 20,
+  "od": 50,
+  "onboard": 150
+ },
+ "generator": "scripts/eval/build_golden_v2.py + scripts/eval/oracle.py (stdlib only, no railmind import)",
+ "total": 55,
+ "dev": 22,
+ "heldout": 33,
+ "by_category_dev_heldout": {
+  "alternative_route": [
+   2,
+   2
+  ],
+  "ambiguous": [
+   2,
+   4
+  ],
+  "cancellation": [
+   2,
+   4
+  ],
+  "delay": [
+   4,
+   6
+  ],
+  "fault_injection": [
+   2,
+   4
+  ],
+  "insufficient_evidence": [
+   2,
+   2
+  ],
+  "invalid_input": [
+   2,
+   3
+  ],
+  "missed_connection_hold": [
+   2,
+   3
+  ],
+  "multiple_disruptions": [
+   2,
+   2
+  ],
+  "no_feasible_recovery": [
+   1,
+   1
+  ],
+  "overnight": [
+   1,
+   2
+  ]
+ }
+}

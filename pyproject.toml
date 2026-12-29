@@ -1,0 +1,44 @@
+[project]
+name = "railmind"
+version = "0.2.0"
+description = "RailMind - railway disruption decision support (Phase 2: versioned GTFS storage)"
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]==3.3.11",
+    "pydantic==2.14.4",
+    "langgraph==1.3.6",
+    "groq==1.7.0",
+    "simpy==4.1.2",
+    "prometheus-client==0.21.1",
+    "fastapi==0.170.2",
+    "uvicorn==0.58.0",
+    "langgraph-checkpoint-postgres==3.3.1",
+    "psycopg-pool==3.3.4",
+    "opentelemetry-api==1.46.2",
+    "opentelemetry-sdk==1.46.2",
+    "opentelemetry-exporter-otlp-proto-http==1.46.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.4.2", "pyyaml==6.0.5"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"railmind.ingest" = ["*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "integration: needs the local PostgreSQL test database",
+    "regression: ingests the full raw GTFS snapshot (slow)",
+    "groq: calls the real Groq API (needs GROQ_API_KEY)",
+    "golden: golden dataset on the main database's active full snapshot (read-only)",
+]
+addopts = "-ra"

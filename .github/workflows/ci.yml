@@ -1,0 +1,142 @@
+# RailMind CI/CD. Offline only: GROQ_API_KEY is empty and every LLM is mocked, so no paid calls.
+# Not run here: golden, full-snapshot regression and the eval gates need the full GTFS snapshot, which is
+# not in this repository (run scripts/quality_gate.ps1 locally); the real-API smoke test is never run.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: python tests (unit, agent, evaluation, db integration, api, qa)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: railmind
+          POSTGRES_PASSWORD: ci-only-throwaway        # ephemeral CI container, not a secret
+          POSTGRES_DB: railmind_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U railmind -d railmind_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      GROQ_API_KEY: ""
+      DATABASE_URL: postgresql://railmind:ci-only-throwaway@localhost:5432/railmind_ci
+      TEST_DATABASE_URL: postgresql://railmind:ci-only-throwaway@localhost:5432/railmind_test
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+          pip check
+      - name: create per-stream test databases
+        env:
+          PGPASSWORD: ci-only-throwaway
+        run: |
+          for db in railmind_ci railmind_test_api railmind_test_qa; do
+            psql -h localhost -U railmind -d railmind_test -c "CREATE DATABASE $db"
+          done
+      - name: unit, agent (mocked LLM), evaluation framework
+        run: python -m pytest tests/unit tests/agent tests/evaluation -q -p no:cacheprovider -rfEs
+      - name: database integration
+        run: python -m pytest tests/integration -q -p no:cacheprovider -rfEs
+      - name: api
+        env:
+          RAILMIND_TEST_DB_NAME: railmind_test_api
+        run: python -m pytest tests/api -q -p no:cacheprovider -rfEs
+      - name: qa (contract, idempotency, approval audit, checkpoint, tracing, frontend contract)
+        env:
+          RAILMIND_TEST_DB_NAME: railmind_test_qa
+        run: python -m pytest tests/qa -q -p no:cacheprovider -rfEs
+      - name: published OpenAPI is up to date
+        run: python scripts/api/export_openapi.py --check
+
+  frontend:
+    name: frontend tests, typecheck, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build                 # tsc --noEmit + vite build
+      - name: map worker is emitted (without it the map draws no route lines)
+        run: ls dist/assets/maplibre-gl-worker-*.mjs
+      - name: no API key or key-like string in the bundle
+        run: |
+          if grep -rEl 'X-API-Key|RAILMIND_API_KEY|gsk_[A-Za-z0-9]{20,}' dist; then echo "::error::key material in bundle"; exit 1; fi
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: no Groq-style keys or .env files tracked
+        run: |
+          if git grep -nE 'gsk_[A-Za-z0-9]{20,}'; then echo "::error::Groq-style key in tracked files"; exit 1; fi
+          if git ls-files | grep -E '(^|/)\.env$|(^|/)secrets/'; then echo "::error::secret file tracked"; exit 1; fi
+
+  images:
+    name: build and publish images (ghcr.io)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [python, frontend, secrets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: image names (ghcr requires lowercase)
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: api image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/api/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/railmind-api:${{ github.sha }}
+            ghcr.io/${{ env.OWNER }}/railmind-api:latest
+      - name: frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/railmind-frontend:${{ github.sha }}
+            ghcr.io/${{ env.OWNER }}/railmind-frontend:latest

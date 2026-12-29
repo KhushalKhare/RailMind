@@ -1,0 +1,186 @@
+name: railmind
+
+services:
+  postgres:
+    image: postgres:17.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+    ports:
+      # bound to localhost only
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---- monitoring (profile "monitoring"; `docker compose up -d` alone still starts only postgres) ----
+  metrics-exporter:
+    profiles: [monitoring]
+    build: ./monitoring/exporter
+    image: railmind-metrics-exporter:0.21.1
+    restart: unless-stopped
+    volumes:
+      # persistent metrics store written by RailMind processes (RAILMIND_METRICS_DIR); read-only here
+      - ./data/metrics/store:/metrics:ro
+      # the API container's store lives on a named volume (see the api service, BUG-016)
+      - api-metrics:/metrics/api:ro
+    ports:
+      - "127.0.0.1:9464:9464"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9464/metrics', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=180d
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      metrics-exporter:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:12.1.0@sha256:6ac590e7cabc2fbe8d7b8fc1ce9c9f0582177b334e0df9c927ebd9670469440f
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # password read from a local, git-ignored secret file (created by scripts/monitoring.ps1)
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    secrets: [grafana_admin_password]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # Jaeger v2 (OTLP in, persistent Badger storage). jaeger-init prepares the volume for the non-root user.
+  jaeger-init:
+    profiles: [monitoring]
+    image: jaegertracing/jaeger:2.9.0@sha256:e128b9adbb29c7146ac0b43e26be9dec794fee3478f2f05c4ef7a5b14ddba9a4
+    user: "0"
+    entrypoint: ["sh", "-c", "mkdir -p /badger/keys /badger/values && chown -R 10001:0 /badger"]
+    volumes:
+      - jaeger-data:/badger
+    restart: "no"
+
+  jaeger:
+    profiles: [monitoring]
+    image: jaegertracing/jaeger:2.9.0@sha256:e128b9adbb29c7146ac0b43e26be9dec794fee3478f2f05c4ef7a5b14ddba9a4
+    restart: unless-stopped
+    command: ["--config", "/etc/jaeger/config.yaml"]
+    volumes:
+      - ./monitoring/jaeger/config.yaml:/etc/jaeger/config.yaml:ro
+      - jaeger-data:/badger
+    ports:
+      - "127.0.0.1:16686:16686"     # UI
+      - "127.0.0.1:4318:4318"       # OTLP/HTTP (host CLI exports here)
+    depends_on:
+      jaeger-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:13133/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ---- application (profile "app"): FastAPI backend and React frontend ----
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    image: railmind-api:0.2.0
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:?set in .env}:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/${POSTGRES_DB:?set in .env}
+      # generated into secrets/ and exported by scripts/stack.ps1; the API refuses to start without it
+      RAILMIND_API_KEY: ${RAILMIND_API_KEY:-}
+      RAILMIND_LLM_MODE: mock          # scripted offline LLM; no paid calls
+      GROQ_API_KEY: ""
+      RAILMIND_API_HOST: 0.0.0.0
+      RAILMIND_API_PORT: "8000"
+      RAILMIND_API_MAX_CONCURRENT_RUNS: "2"
+      RAILMIND_API_METRICS_DIR: /app/data/metrics/store/api
+      RAILMIND_API_RUN_LOG: /app/logs/api_runs.jsonl
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+    volumes:
+      # own metrics store (separate pid namespace from host CLI runs). A named volume, not a bind mount:
+      # on Docker Desktop for Windows, mmap writes to a bind-mounted file are not written back (BUG-016)
+      - api-metrics:/app/data/metrics/store/api
+      - ./logs/api:/app/logs
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    profiles: [app]
+    build: ./frontend
+    image: railmind-frontend:0.1.0
+    restart: unless-stopped
+    environment:
+      RAILMIND_API_KEY: ${RAILMIND_API_KEY:-}   # added server-side by nginx; never in the browser bundle
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # 127.0.0.1, not localhost: busybox wget resolves localhost to ::1 and nginx listens on IPv4 (BUG-015)
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+secrets:
+  grafana_admin_password:
+    file: ./monitoring/secrets/grafana_admin_password.txt
+
+volumes:
+  pgdata:
+  prometheus-data:
+  grafana-data:
+  jaeger-data:
+  api-metrics:

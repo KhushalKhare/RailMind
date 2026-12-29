@@ -1,0 +1,14 @@
+# RailMind Prometheus configuration (local development monitoring).
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Persistent RailMind metrics: cumulative across all CLI runs (see monitoring/exporter/exporter.py).
+  - job_name: railmind
+    static_configs:
+      - targets: ["metrics-exporter:9464"]
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

@@ -1,0 +1,2628 @@
+{
+  "uid": "railmind-agent",
+  "title": "RailMind agent",
+  "tags": [
+    "railmind",
+    "llmops"
+  ],
+  "editable": false,
+  "schemaVersion": 41,
+  "version": 1,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "timezone": "browser",
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**RailMind agent monitoring.** *All time* = cumulative since the persistent metrics store (`data/metrics/store`) was created; it survives CLI exits and container restarts. Counts are per agent **turn** (a clarification answer is a new turn). Cost is an **estimate** at list price. Section F is **SIMULATED** with **SYNTHETIC** passenger demand: no measured operational savings. Percentiles are histogram estimates and are hidden below 5 observations."
+      },
+      "id": 1
+    },
+    {
+      "type": "row",
+      "title": "A. Agent execution",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 1
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Total runs (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_agent_run_seconds_count) or vector(0)",
+          "legendFormat": "runs",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Verified recommendations",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_agent_run_seconds_count{final_status=\"RECOMMENDED\"}) or vector(0)",
+          "legendFormat": "RECOMMENDED",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Unknown / error / limit outcomes",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_agent_run_seconds_count{final_status=~\"UNKNOWN|ERROR|LIMIT_REACHED|INVALID_INPUT\"}) or vector(0)",
+          "legendFormat": "unknown/error",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Human-review escalations",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_agent_run_seconds_count{final_status=\"ESCALATED_HUMAN_REVIEW\"}) or vector(0)",
+          "legendFormat": "escalated",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Recommendation success rate",
+      "description": "Share of agent turns that ended with an independently verified recommendation.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "(sum(railmind_agent_run_seconds_count{final_status=\"RECOMMENDED\"}) or vector(0)) / (sum(railmind_agent_run_seconds_count) > 0)",
+          "legendFormat": "RECOMMENDED / runs",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "LLM rounds per run (mean, by toolset)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 9,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (toolset) (railmind_agent_llm_rounds_sum) / (sum by (toolset) (railmind_agent_llm_rounds_count) > 0)",
+          "legendFormat": "{{toolset}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Provider HTTP attempts per run (mean)",
+      "description": "Includes retries. Rounds count agent LLM calls; attempts count HTTP requests.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "(sum(railmind_llm_provider_attempts_total) or vector(0)) / (sum(railmind_agent_run_seconds_count) > 0)",
+          "legendFormat": "attempts / run",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 9
+    },
+    {
+      "type": "bargauge",
+      "title": "Runs by final status (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 9,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (final_status) (railmind_agent_run_seconds_count)",
+          "legendFormat": "{{final_status}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "title": "Runs per hour by final status",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (final_status) (increase(railmind_agent_run_seconds_count[1h]))",
+          "legendFormat": "{{final_status}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "id": 11
+    },
+    {
+      "type": "row",
+      "title": "B. LLM performance (latency)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 1
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "End-to-end run latency",
+      "description": "One agent turn, including LLM, tools, retry waits and verification. Percentiles are bucket estimates, hidden below n=5; the mean is exact.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_agent_run_seconds_count) or vector(0)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_agent_run_seconds_sum) / (sum(railmind_agent_run_seconds_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (railmind_agent_run_seconds_bucket)) and on() (sum(railmind_agent_run_seconds_count) >= 5)",
+          "legendFormat": "p50 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (railmind_agent_run_seconds_bucket)) and on() (sum(railmind_agent_run_seconds_count) >= 5)",
+          "legendFormat": "p95 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (railmind_agent_run_seconds_bucket)) and on() (sum(railmind_agent_run_seconds_count) >= 5)",
+          "legendFormat": "p99 (est.)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 13
+    },
+    {
+      "type": "stat",
+      "title": "LLM call latency (incl. retry waits)",
+      "description": "Wall time of one agent LLM call including its retries and their waits. Percentiles are bucket estimates, hidden below n=5; the mean is exact.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 22,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_call_seconds_count) or vector(0)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_call_seconds_sum) / (sum(railmind_llm_call_seconds_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (railmind_llm_call_seconds_bucket)) and on() (sum(railmind_llm_call_seconds_count) >= 5)",
+          "legendFormat": "p50 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (railmind_llm_call_seconds_bucket)) and on() (sum(railmind_llm_call_seconds_count) >= 5)",
+          "legendFormat": "p95 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (railmind_llm_call_seconds_bucket)) and on() (sum(railmind_llm_call_seconds_count) >= 5)",
+          "legendFormat": "p99 (est.)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 14
+    },
+    {
+      "type": "stat",
+      "title": "Tool execution latency (all tools)",
+      "description": "Deterministic tool execution. Percentiles are bucket estimates, hidden below n=5; the mean is exact.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 22,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_tool_seconds_count) or vector(0)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_tool_seconds_sum) / (sum(railmind_tool_seconds_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (railmind_tool_seconds_bucket)) and on() (sum(railmind_tool_seconds_count) >= 5)",
+          "legendFormat": "p50 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (railmind_tool_seconds_bucket)) and on() (sum(railmind_tool_seconds_count) >= 5)",
+          "legendFormat": "p95 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (railmind_tool_seconds_bucket)) and on() (sum(railmind_tool_seconds_count) >= 5)",
+          "legendFormat": "p99 (est.)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 15
+    },
+    {
+      "type": "stat",
+      "title": "Startup latency",
+      "description": "CLI: settings, model check, graph build. Percentiles are bucket estimates, hidden below n=5; the mean is exact.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_startup_seconds_count) or vector(0)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_startup_seconds_sum) / (sum(railmind_startup_seconds_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (railmind_startup_seconds_bucket)) and on() (sum(railmind_startup_seconds_count) >= 5)",
+          "legendFormat": "p50 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (railmind_startup_seconds_bucket)) and on() (sum(railmind_startup_seconds_count) >= 5)",
+          "legendFormat": "p95 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (railmind_startup_seconds_bucket)) and on() (sum(railmind_startup_seconds_count) >= 5)",
+          "legendFormat": "p99 (est.)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 16
+    },
+    {
+      "type": "stat",
+      "title": "Retry waiting",
+      "description": "Time slept before LLM retries (provider guidance or backoff). Percentiles are bucket estimates, hidden below n=5; the mean is exact.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 27,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_retry_wait_seconds_count) or vector(0)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_retry_wait_seconds_sum) / (sum(railmind_llm_retry_wait_seconds_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (railmind_llm_retry_wait_seconds_bucket)) and on() (sum(railmind_llm_retry_wait_seconds_count) >= 5)",
+          "legendFormat": "p50 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (railmind_llm_retry_wait_seconds_bucket)) and on() (sum(railmind_llm_retry_wait_seconds_count) >= 5)",
+          "legendFormat": "p95 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (railmind_llm_retry_wait_seconds_bucket)) and on() (sum(railmind_llm_retry_wait_seconds_count) >= 5)",
+          "legendFormat": "p99 (est.)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "Verification latency",
+      "description": "Independent verification of one submitted recommendation. Percentiles are bucket estimates, hidden below n=5; the mean is exact.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 27,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_verification_seconds_count) or vector(0)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_verification_seconds_sum) / (sum(railmind_verification_seconds_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (railmind_verification_seconds_bucket)) and on() (sum(railmind_verification_seconds_count) >= 5)",
+          "legendFormat": "p50 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (railmind_verification_seconds_bucket)) and on() (sum(railmind_verification_seconds_count) >= 5)",
+          "legendFormat": "p95 (est.)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (railmind_verification_seconds_bucket)) and on() (sum(railmind_verification_seconds_count) >= 5)",
+          "legendFormat": "p99 (est.)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 18
+    },
+    {
+      "type": "bargauge",
+      "title": "LLM time split (all time, no double counting)",
+      "description": "railmind_llm_call_seconds includes retry waits; the wait is subtracted here and shown separately.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_call_seconds_sum) - (sum(railmind_llm_retry_wait_seconds_sum) or vector(0))",
+          "legendFormat": "LLM request time (excl. retry wait)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_retry_wait_seconds_sum) or vector(0)",
+          "legendFormat": "retry wait",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 19
+    },
+    {
+      "type": "timeseries",
+      "title": "End-to-end p95 per hour (estimate, n >= 5 in the hour)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (increase(railmind_agent_run_seconds_bucket[1h]))) and on() (sum(increase(railmind_agent_run_seconds_count[1h])) >= 5)",
+          "legendFormat": "p95 (est.)",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(increase(railmind_agent_run_seconds_count[1h]))",
+          "legendFormat": "n per hour",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "id": 20
+    },
+    {
+      "type": "row",
+      "title": "C. Tokens and cost (cost = ESTIMATE at list price)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "Input tokens (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_tokens_total{direction=\"input\"}) or vector(0)",
+          "legendFormat": "input",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 22
+    },
+    {
+      "type": "stat",
+      "title": "Output tokens (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 38,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_tokens_total{direction=\"output\"}) or vector(0)",
+          "legendFormat": "output",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 23
+    },
+    {
+      "type": "stat",
+      "title": "Total tokens (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 38,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_tokens_total) or vector(0)",
+          "legendFormat": "total",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "Estimated total cost (USD)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "no data yet",
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_estimated_cost_usd_total) or vector(0)",
+          "legendFormat": "estimated USD",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Estimated cost per run (USD)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 38,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "no data yet",
+          "decimals": 5
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "(sum(railmind_llm_estimated_cost_usd_total) or vector(0)) / (sum(railmind_agent_run_seconds_count) > 0)",
+          "legendFormat": "estimated USD / run",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "Tokens per run (mean)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 38,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "(sum(railmind_llm_tokens_total) or vector(0)) / (sum(railmind_agent_run_seconds_count) > 0)",
+          "legendFormat": "tokens / run",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 27
+    },
+    {
+      "type": "timeseries",
+      "title": "Tokens per hour by direction",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (direction) (increase(railmind_llm_tokens_total[1h]))",
+          "legendFormat": "{{direction}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "id": 28
+    },
+    {
+      "type": "timeseries",
+      "title": "Estimated cost per hour (USD)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 43,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(increase(railmind_llm_estimated_cost_usd_total[1h]))",
+          "legendFormat": "estimated USD",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "id": 29
+    },
+    {
+      "type": "row",
+      "title": "D. Reliability",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 1
+      },
+      "id": 30
+    },
+    {
+      "type": "stat",
+      "title": "HTTP 429 rate limits",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_provider_errors_total{kind=\"rate_limited\"}) or vector(0)",
+          "legendFormat": "429",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 31
+    },
+    {
+      "type": "stat",
+      "title": "Provider tool-validation failures",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 51,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_provider_errors_total{kind=\"tool_use_failed\"}) or vector(0)",
+          "legendFormat": "400 tool_use_failed",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 32
+    },
+    {
+      "type": "stat",
+      "title": "Timeouts and deadlines",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 51,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_provider_errors_total{kind=~\"timeout|deadline\"}) or vector(0)",
+          "legendFormat": "timeout/deadline",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 33
+    },
+    {
+      "type": "stat",
+      "title": "LLM retries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 51,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_llm_retries_total) or vector(0)",
+          "legendFormat": "retries",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 34
+    },
+    {
+      "type": "stat",
+      "title": "Human-review escalations",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 51,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_agent_run_seconds_count{final_status=\"ESCALATED_HUMAN_REVIEW\"}) or vector(0)",
+          "legendFormat": "escalated",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 35
+    },
+    {
+      "type": "stat",
+      "title": "Metrics pipeline health",
+      "description": "up = Prometheus reaches the exporter; read ok = all store files were read (all-or-nothing).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 51,
+        "w": 4,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "min(up{job=\"railmind\"})",
+          "legendFormat": "exporter up",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "min(railmind_metrics_store_read_ok)",
+          "legendFormat": "store read ok",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "max(railmind_metrics_store_files)",
+          "legendFormat": "store files",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 36
+    },
+    {
+      "type": "bargauge",
+      "title": "Recovery outcomes",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (outcome) (railmind_agent_tool_validation_recovery_total)",
+          "legendFormat": "{{outcome}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 37
+    },
+    {
+      "type": "bargauge",
+      "title": "Verification verdicts",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 56,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (verdict) (railmind_verification_total)",
+          "legendFormat": "{{verdict}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 38
+    },
+    {
+      "type": "bargauge",
+      "title": "Provider errors by kind (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 56,
+        "w": 8,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (kind) (railmind_llm_provider_errors_total)",
+          "legendFormat": "{{kind}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 39
+    },
+    {
+      "type": "timeseries",
+      "title": "Provider errors per hour by kind",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (kind) (increase(railmind_llm_provider_errors_total[1h]))",
+          "legendFormat": "{{kind}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "id": 40
+    },
+    {
+      "type": "row",
+      "title": "E. Tools",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 24,
+        "h": 1
+      },
+      "id": 41
+    },
+    {
+      "type": "piechart",
+      "title": "Tool calls by kind (composite / granular / control)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 8,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (kind) (railmind_tool_calls_total)",
+          "legendFormat": "{{kind}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 42
+    },
+    {
+      "type": "bargauge",
+      "title": "Underlying operations run inside composites",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 69,
+        "w": 8,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (operation) (railmind_tool_operations_total)",
+          "legendFormat": "{{operation}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 43
+    },
+    {
+      "type": "bargauge",
+      "title": "Tool usage distribution",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 69,
+        "w": 8,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (tool) (railmind_tool_calls_total)",
+          "legendFormat": "{{tool}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 44
+    },
+    {
+      "type": "table",
+      "title": "Tool latency by tool (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 76,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (tool) (railmind_tool_seconds_count)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (tool) (railmind_tool_seconds_sum) / (sum by (tool) (railmind_tool_seconds_count) > 0)",
+          "legendFormat": "mean s",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, tool) (railmind_tool_seconds_bucket)) and on(tool) (sum by (tool) (railmind_tool_seconds_count) >= 5)",
+          "legendFormat": "p95 s (est.)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "id": 45
+    },
+    {
+      "type": "bargauge",
+      "title": "Tool failures (non-OK results)",
+      "description": "NO_RESULT can be a legitimate outcome (e.g. no alternative route). INVALID_ARGS = rejected before execution.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 76,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (tool, status) (railmind_tool_results_total{status!=\"OK\"})",
+          "legendFormat": "{{tool}} {{status}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 46
+    },
+    {
+      "type": "bargauge",
+      "title": "Repeated tool calls (same tool again in a thread)",
+      "description": "Repeats are not always wrong (re-plan after verification failure, clarification).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 76,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (tool) (railmind_tool_repeated_calls_total)",
+          "legendFormat": "{{tool}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 47
+    },
+    {
+      "type": "row",
+      "title": "F. Business KPIs: SIMULATED (synthetic demand). Not measured operational savings",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 84,
+        "w": 24,
+        "h": 1
+      },
+      "id": 48
+    },
+    {
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 85,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Recorded only for recommendations that **passed independent verification**. Passenger numbers are **SYNTHETIC** (the GTFS feed has no demand data) and every outcome is a **simulation**. *Saved* = simulated passenger-hours vs strategy A (no intervention) for the same disruption."
+      },
+      "id": 49
+    },
+    {
+      "type": "piechart",
+      "title": "SIMULATED: recommended strategy distribution",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 88,
+        "w": 6,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (strategy) (railmind_sim_recommended_strategy_total)",
+          "legendFormat": "strategy {{strategy}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 50
+    },
+    {
+      "type": "stat",
+      "title": "SIMULATED: passenger-hours of delay (mean per recommendation)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 88,
+        "w": 6,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_sim_passenger_hours_sum) / (sum(railmind_sim_passenger_hours_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_sim_passenger_hours_count) or vector(0)",
+          "legendFormat": "n",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 51
+    },
+    {
+      "type": "stat",
+      "title": "SIMULATED: passenger-hours saved vs no intervention",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 88,
+        "w": 6,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_sim_passenger_hours_saved_sum) or vector(0)",
+          "legendFormat": "total",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_sim_passenger_hours_saved_sum) / (sum(railmind_sim_passenger_hours_saved_count) > 0)",
+          "legendFormat": "mean",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 52
+    },
+    {
+      "type": "stat",
+      "title": "SIMULATED: stranded passengers / affected connections (mean)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 88,
+        "w": 6,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_sim_stranded_passengers_sum) / (sum(railmind_sim_stranded_passengers_count) > 0)",
+          "legendFormat": "stranded (synthetic pax)",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum(railmind_sim_affected_connections_sum) / (sum(railmind_sim_affected_connections_count) > 0)",
+          "legendFormat": "missed connections",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      },
+      "id": 53
+    },
+    {
+      "type": "bargauge",
+      "title": "Verification checks by result (all time)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 95,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (result) (railmind_verification_checks_total)",
+          "legendFormat": "{{result}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 54
+    },
+    {
+      "type": "table",
+      "title": "Verification checks by check and result",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "railmind-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 95,
+        "w": 16,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "no data yet"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "railmind-prometheus"
+          },
+          "expr": "sum by (check, result) (railmind_verification_checks_total)",
+          "legendFormat": "{{check}} {{result}}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "id": 55
+    }
+  ]
+}

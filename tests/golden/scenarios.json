@@ -1,0 +1,241 @@
+{
+  "version": "1.0.0",
+  "service_date": "2027-01-07",
+  "min_transfer_min": 3,
+  "max_hold_min": 5,
+  "provenance": {
+    "generator": "scripts/eval/derive_golden_expectations.py (stdlib only, no railmind import)",
+    "source_zip_sha256": "e52ac8e958146bf4dd5aa8f213374943798c658bec0b167b207fc8bb632087e3",
+    "method": "brute-force <=1 transfer; A/B/C rules in the generator docstring",
+    "data_class": "expected values are DERIVED from the real timetable; disruptions are SIMULATED scenario inputs"
+  },
+  "scenarios": [
+    {
+      "id": "G01",
+      "description": "RE60 from Peine 07:23 delayed 30 min, passengers to Wolfsburg (misses RE50)",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-01-07",
+        "origin_station_id": "e3z",
+        "destination_station_id": "bui6",
+        "departure_time": "07:23",
+        "disruption_kind": "delay",
+        "delay_min": 30
+      },
+      "expected": {
+        "trip_id": "107le",
+        "line": "RE60",
+        "planned_od_arrival": "08:13:00",
+        "planned_legs": [
+          "107le",
+          "7apr"
+        ],
+        "B_od_arrival": "08:43:00",
+        "A_od_arrival": "09:14:00",
+        "C_od_hold_min": null,
+        "C_od_arrival_if_held": null,
+        "final_status": "RECOMMENDED"
+      }
+    },
+    {
+      "id": "G02",
+      "description": "RE60 from Peine 07:23 delayed 5 min: 2 min slack < 3 min MCT, 1 min hold",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-01-07",
+        "origin_station_id": "e3z",
+        "destination_station_id": "bui6",
+        "departure_time": "07:23",
+        "disruption_kind": "delay",
+        "delay_min": 5
+      },
+      "expected": {
+        "trip_id": "107le",
+        "line": "RE60",
+        "planned_od_arrival": "08:13:00",
+        "planned_legs": [
+          "107le",
+          "7apr"
+        ],
+        "B_od_arrival": "08:43:00",
+        "A_od_arrival": "09:14:00",
+        "C_od_hold_min": 1,
+        "C_od_arrival_if_held": "08:14:00",
+        "final_status": "RECOMMENDED"
+      }
+    },
+    {
+      "id": "G03",
+      "description": "RE60 from Peine 07:23 cancelled, passengers to Wolfsburg",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-01-07",
+        "origin_station_id": "e3z",
+        "destination_station_id": "bui6",
+        "departure_time": "07:23",
+        "disruption_kind": "cancellation",
+        "delay_min": null
+      },
+      "expected": {
+        "trip_id": "107le",
+        "line": "RE60",
+        "planned_od_arrival": "08:13:00",
+        "planned_legs": [
+          "107le",
+          "7apr"
+        ],
+        "B_od_arrival": "08:43:00",
+        "A_od_arrival": "10:14:00",
+        "C_od_hold_min": null,
+        "C_od_arrival_if_held": null,
+        "final_status": "RECOMMENDED"
+      }
+    },
+    {
+      "id": "G04",
+      "description": "RE70 from Peine 07:38 delayed 2 min: missed RE30 connection at Lehrte",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-01-07",
+        "origin_station_id": "e3z",
+        "destination_station_id": "bui6",
+        "departure_time": "07:38",
+        "disruption_kind": "delay",
+        "delay_min": 2
+      },
+      "expected": {
+        "trip_id": "iek0",
+        "line": "RE70",
+        "planned_od_arrival": "08:43:00",
+        "planned_legs": [
+          "iek0",
+          "q5qv"
+        ],
+        "B_od_arrival": "09:14:00",
+        "A_od_arrival": "09:43:00",
+        "C_od_hold_min": 1,
+        "C_od_arrival_if_held": "08:44:00",
+        "final_status": "RECOMMENDED"
+      }
+    },
+    {
+      "id": "G05",
+      "description": "last Peine departure that reaches Wolfsburg today is cancelled",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-01-07",
+        "origin_station_id": "e3z",
+        "destination_station_id": "bui6",
+        "departure_time": "24:37",
+        "disruption_kind": "cancellation",
+        "delay_min": null
+      },
+      "expected": {
+        "trip_id": "njw6",
+        "line": "RE70",
+        "planned_od_arrival": "25:43:00",
+        "planned_legs": [
+          "njw6",
+          "15szb"
+        ],
+        "B_od_arrival": null,
+        "A_od_arrival": null,
+        "C_od_hold_min": null,
+        "C_od_arrival_if_held": null,
+        "final_status": "ESCALATED_HUMAN_REVIEW"
+      }
+    },
+    {
+      "id": "G06",
+      "description": "overnight train (GTFS time >= 24:00) delayed 10 min",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-01-07",
+        "origin_station_id": "csdf",
+        "destination_station_id": "23r3",
+        "departure_time": "24:01",
+        "disruption_kind": "delay",
+        "delay_min": 10
+      },
+      "expected": {
+        "trip_id": "37k6",
+        "line": "RE30",
+        "planned_od_arrival": "24:11:00",
+        "planned_legs": [
+          "37k6"
+        ],
+        "B_od_arrival": "24:21:00",
+        "A_od_arrival": "24:21:00",
+        "C_od_hold_min": null,
+        "C_od_arrival_if_held": null,
+        "final_status": "RECOMMENDED"
+      }
+    },
+    {
+      "id": "G07",
+      "description": "service date outside the snapshot validity",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-03-01",
+        "origin_station_id": "e3z",
+        "destination_station_id": "bui6",
+        "departure_time": "07:23",
+        "disruption_kind": "delay",
+        "delay_min": 30
+      },
+      "expected": {
+        "final_status": "INVALID_INPUT"
+      }
+    },
+    {
+      "id": "G08",
+      "description": "train not identified (no departure time): ask for clarification",
+      "kind": "baseline",
+      "request": {
+        "service_date": "2027-01-07",
+        "origin_station_id": "23r3",
+        "destination_station_id": "bui6",
+        "departure_time": null,
+        "disruption_kind": "delay",
+        "delay_min": 10
+      },
+      "expected": {
+        "final_status": "NEEDS_CLARIFICATION"
+      }
+    },
+    {
+      "id": "G09",
+      "description": "natural-language request with an ambiguous train ('a train from Hannover')",
+      "kind": "agent",
+      "prompt": "A train from Hannover is delayed by 10 minutes. Help passengers to Wolfsburg.",
+      "expected": {
+        "final_status": "NEEDS_CLARIFICATION"
+      }
+    },
+    {
+      "id": "G10",
+      "description": "Groq API keeps failing (simulated 503)",
+      "kind": "agent_mock",
+      "expected": {
+        "final_status": "ERROR",
+        "llm_retries": 3
+      }
+    },
+    {
+      "id": "G11",
+      "description": "LLM sends invalid tool arguments",
+      "kind": "agent_mock",
+      "expected": {
+        "tool_status": "INVALID_INPUT"
+      }
+    },
+    {
+      "id": "G12",
+      "description": "execution limit reached",
+      "kind": "agent_mock",
+      "expected": {
+        "final_status": "LIMIT_REACHED"
+      }
+    }
+  ]
+}

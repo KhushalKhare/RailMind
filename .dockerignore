@@ -1,0 +1,14 @@
+# keep the API build context small and secret-free
+.venv/
+.env
+.git/
+**/__pycache__/
+**/node_modules/
+frontend/
+data/
+logs/
+secrets/
+monitoring/secrets/
+tests/
+docs/
+*.zip

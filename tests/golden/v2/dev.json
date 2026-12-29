@@ -1,0 +1,1698 @@
+{
+ "version": "2.0.0",
+ "oracle_version": "2.0.0",
+ "service_date": "2027-01-07",
+ "source_zip_sha256": "e52ac8e958146bf4dd5aa8f213374943798c658bec0b167b207fc8bb632087e3",
+ "seed": 20270107,
+ "min_transfer_min": 3,
+ "max_hold_min": 5,
+ "synthetic_demand": {
+  "transfer": 20,
+  "od": 50,
+  "onboard": 150
+ },
+ "generator": "scripts/eval/build_golden_v2.py + scripts/eval/oracle.py (stdlib only, no railmind import)",
+ "split": "dev",
+ "scenarios": [
+  {
+   "category": "alternative_route",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Hannover Hbf",
+    "destination": "Wolfsburg Hbf",
+    "departure_time": "15:25",
+    "disruption_kind": "delay",
+    "delay_min": 60
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id ytir (line S5) departing Hannover Hbf (station_id 23r3) at 15:25. Disruption: delay of 60 minutes starting at Hannover Hbf (station_id 23r3). Passengers travel from Hannover Hbf (station_id 23r3) to Wolfsburg Hbf (station_id bui6). Recommend a recovery strategy.",
+   "prompt_n": "Passengers from Hannover Hbf to Wolfsburg Hbf are on the 15:25 S5, which is 60 minutes late. Find a recovery strategy.",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "ytir",
+     "from_station_id": "23r3",
+     "delay_min": 60
+    },
+    "origin_station_id": "23r3",
+    "destination_station_id": "bui6",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "C",
+    "acceptable_strategies": [
+     "C"
+    ],
+    "od_arrival": "19:15:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 143.667,
+      "od_arrival": "19:15:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 20,
+      "total_passenger_hours": -210.667,
+      "od_arrival": "16:43:00",
+      "applicable": true
+     },
+     "C": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 131.167,
+      "od_arrival": "19:15:00",
+      "holds": [
+       {
+        "trip_id": "ubjm",
+        "station": "3f51",
+        "minutes": 3
+       }
+      ],
+      "applicable": true
+     }
+    },
+    "planned_od_arrival": "19:15:00",
+    "planned_od_legs": [
+     "ytir",
+     "ju30",
+     "z43r"
+    ],
+    "broken_connections": [
+     {
+      "station": "3f51",
+      "trip_id": "h27v",
+      "dep": "15:36:00",
+      "new_arr": "16:28:00",
+      "hold_needed_min": 55
+     },
+     {
+      "station": "3f51",
+      "trip_id": "34uw",
+      "dep": "15:58:00",
+      "new_arr": "16:28:00",
+      "hold_needed_min": 33
+     },
+     {
+      "station": "3f51",
+      "trip_id": "179at",
+      "dep": "16:06:00",
+      "new_arr": "16:28:00",
+      "hold_needed_min": 25
+     },
+     {
+      "station": "3f51",
+      "trip_id": "ubjm",
+      "dep": "16:28:00",
+      "new_arr": "16:28:00",
+      "hold_needed_min": 3
+     },
+     {
+      "station": "dvq3",
+      "trip_id": "7u55",
+      "dep": "16:06:00",
+      "new_arr": "16:39:00",
+      "hold_needed_min": 36
+     },
+     {
+      "station": "dvq3",
+      "trip_id": "6g8f",
+      "dep": "16:36:00",
+      "new_arr": "16:39:00",
+      "hold_needed_min": 6
+     },
+     {
+      "station": "6k9b",
+      "trip_id": "ftu1",
+      "dep": "16:28:00",
+      "new_arr": "17:10:00",
+      "hold_needed_min": 45
+     },
+     {
+      "station": "6k9b",
+      "trip_id": "ju30",
+      "dep": "16:29:00",
+      "new_arr": "17:10:00",
+      "hold_needed_min": 44
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "ytir@2027-01-07",
+    "line": "S5",
+    "origin_stop_times_row": {
+     "trip_id": "ytir",
+     "stop_sequence": 6,
+     "stop_id": "3rsp",
+     "departure_time": "15:25:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D01",
+   "split": "dev"
+  },
+  {
+   "category": "alternative_route",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Wolfsburg Hbf",
+    "destination": "Braunschweig Hbf",
+    "departure_time": "12:50",
+    "disruption_kind": "delay",
+    "delay_min": 20
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id z0p1 (line RB35) departing Wolfsburg Hbf (station_id bui6) at 12:50. Disruption: delay of 20 minutes starting at Wolfsburg Hbf (station_id bui6). Passengers travel from Wolfsburg Hbf (station_id bui6) to Braunschweig Hbf (station_id 4wxw). Recommend a recovery strategy.",
+   "prompt_n": "Passengers from Wolfsburg Hbf to Braunschweig Hbf are on the 12:50 RB35, which is 20 minutes late. Find a recovery strategy.",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "z0p1",
+     "from_station_id": "bui6",
+     "delay_min": 20
+    },
+    "origin_station_id": "bui6",
+    "destination_station_id": "4wxw",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "14:08:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 0.0,
+      "od_arrival": "16:41:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": -127.5,
+      "od_arrival": "14:08:00",
+      "applicable": true
+     },
+     "C": {
+      "applicable": false
+     }
+    },
+    "planned_od_arrival": "16:41:00",
+    "planned_od_legs": [
+     "z0p1",
+     "gaw0",
+     "149al"
+    ],
+    "broken_connections": []
+   },
+   "evidence": {
+    "trip_key": "z0p1@2027-01-07",
+    "line": "RB35",
+    "origin_stop_times_row": {
+     "trip_id": "z0p1",
+     "stop_sequence": 0,
+     "stop_id": "r5e",
+     "departure_time": "12:50:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D02",
+   "split": "dev"
+  },
+  {
+   "category": "ambiguous",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": "The RE60 leaving Peine at 07:23 is delayed. What should passengers heading to Wolfsburg Hbf do?",
+   "expected": {
+    "status_v1": "NOT_EXPRESSIBLE",
+    "status_v2": [
+     "NEEDS_CLARIFICATION"
+    ],
+    "required_tools": [],
+    "forbidden_tools": [
+     "submit_recommendation"
+    ]
+   },
+   "evidence": {
+    "rule": "delay amount missing"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D03",
+   "split": "dev"
+  },
+  {
+   "category": "ambiguous",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": "The RE60 leaving Peine at 07:23 is 30 minutes late. Find a recovery strategy.",
+   "expected": {
+    "status_v1": "NOT_EXPRESSIBLE",
+    "status_v2": [
+     "NEEDS_CLARIFICATION"
+    ],
+    "required_tools": [],
+    "forbidden_tools": [
+     "submit_recommendation"
+    ]
+   },
+   "evidence": {
+    "rule": "passenger destination missing"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D04",
+   "split": "dev"
+  },
+  {
+   "category": "cancellation",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Lehrte",
+    "destination": "Wolfsburg Hbf",
+    "departure_time": "07:37",
+    "disruption_kind": "cancellation",
+    "delay_min": null
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id ae11 (line S7) departing Lehrte (station_id csdf) at 07:37. Disruption: cancellation starting at Lehrte (station_id csdf). Passengers travel from Lehrte (station_id csdf) to Wolfsburg Hbf (station_id bui6). Recommend a recovery strategy.",
+   "prompt_n": "Passengers from Lehrte to Wolfsburg Hbf wanted the 07:37 S7, which is cancelled. Find a recovery strategy.",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "cancellation",
+     "trip_id": "ae11",
+     "from_station_id": "csdf",
+     "delay_min": null
+    },
+    "origin_station_id": "csdf",
+    "destination_station_id": "bui6",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "08:43:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 245.667,
+      "od_arrival": "09:14:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": -135.167,
+      "od_arrival": "08:43:00",
+      "applicable": true
+     },
+     "C": {
+      "applicable": false
+     }
+    },
+    "planned_od_arrival": "09:14:00",
+    "planned_od_legs": [
+     "ae11",
+     "x5g4",
+     "d0nv"
+    ],
+    "broken_connections": [
+     {
+      "station": "77jv",
+      "trip_id": "5kya",
+      "dep": "08:11:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "77jv",
+      "trip_id": "125mg",
+      "dep": "08:41:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "124aw",
+      "dep": "07:58:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "mlrl",
+      "dep": "08:03:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "11hh5",
+      "dep": "08:05:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "iek0",
+      "dep": "08:09:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "17rb8",
+      "dep": "08:10:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "9pc9",
+      "dep": "08:20:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "7hjh",
+      "dep": "08:24:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "179mp",
+      "dep": "08:25:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "6tna",
+      "dep": "08:28:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "k7bq",
+      "dep": "08:33:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "pk0f",
+      "dep": "08:40:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "16rwu",
+      "dep": "08:45:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "te86",
+      "dep": "08:51:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "fhp3",
+      "dep": "08:55:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "ae11@2027-01-07",
+    "line": "S7",
+    "origin_stop_times_row": {
+     "trip_id": "ae11",
+     "stop_sequence": 5,
+     "stop_id": "8m3w",
+     "departure_time": "07:37:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D05",
+   "split": "dev"
+  },
+  {
+   "category": "cancellation",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Peine",
+    "destination": "Lehrte",
+    "departure_time": "20:23",
+    "disruption_kind": "cancellation",
+    "delay_min": null
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id 13f15 (line RE70) departing Peine (station_id e3z) at 20:23. Disruption: cancellation starting at Peine (station_id e3z). Passengers travel from Peine (station_id e3z) to Lehrte (station_id csdf). Recommend a recovery strategy.",
+   "prompt_n": "RE70 Peine 20:23 has been cancelled. Best recovery option for travellers to Lehrte?",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "cancellation",
+     "trip_id": "13f15",
+     "from_station_id": "e3z",
+     "delay_min": null
+    },
+    "origin_station_id": "e3z",
+    "destination_station_id": "csdf",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "20:54:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 40,
+      "total_passenger_hours": 321.0,
+      "od_arrival": "21:54:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 92.333,
+      "od_arrival": "20:54:00",
+      "applicable": true
+     },
+     "C": {
+      "applicable": false
+     }
+    },
+    "planned_od_arrival": "21:54:00",
+    "planned_od_legs": [
+     "13f15",
+     "wiuk"
+    ],
+    "broken_connections": [
+     {
+      "station": "4wxw",
+      "trip_id": "frsu",
+      "dep": "20:51:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "fvdq",
+      "dep": "20:56:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "7q16",
+      "dep": "20:57:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "4qqk",
+      "dep": "21:03:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "4fld",
+      "dep": "21:05:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "16akh",
+      "dep": "21:11:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "6m77",
+      "dep": "21:19:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "40hw",
+      "dep": "21:24:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "51qh",
+      "dep": "21:24:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "11sio",
+      "dep": "21:42:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "13f15@2027-01-07",
+    "line": "RE70",
+    "origin_stop_times_row": {
+     "trip_id": "13f15",
+     "stop_sequence": 14,
+     "stop_id": "8zwq",
+     "departure_time": "20:23:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D06",
+   "split": "dev"
+  },
+  {
+   "category": "delay",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Braunschweig Hbf",
+    "destination": "Hannover Hbf",
+    "departure_time": "14:18",
+    "disruption_kind": "delay",
+    "delay_min": 5
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id cbui (line RB40) departing Braunschweig Hbf (station_id 4wxw) at 14:18. Disruption: delay of 5 minutes starting at Braunschweig Hbf (station_id 4wxw). Passengers travel from Braunschweig Hbf (station_id 4wxw) to Hannover Hbf (station_id 23r3). Recommend a recovery strategy.",
+   "prompt_n": "RB40 Braunschweig Hbf 14:18 delayed by 5 min. Best recovery option for travellers to Hannover Hbf?",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "cbui",
+     "from_station_id": "4wxw",
+     "delay_min": 5
+    },
+    "origin_station_id": "4wxw",
+    "destination_station_id": "23r3",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "16:05:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 0.0,
+      "od_arrival": "16:11:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": -5.0,
+      "od_arrival": "16:05:00",
+      "applicable": true
+     },
+     "C": {
+      "applicable": false
+     }
+    },
+    "planned_od_arrival": "16:11:00",
+    "planned_od_legs": [
+     "cbui",
+     "igzr",
+     "45hx"
+    ],
+    "broken_connections": []
+   },
+   "evidence": {
+    "trip_key": "cbui@2027-01-07",
+    "line": "RB40",
+    "origin_stop_times_row": {
+     "trip_id": "cbui",
+     "stop_sequence": 0,
+     "stop_id": "3q3q",
+     "departure_time": "14:18:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D07",
+   "split": "dev"
+  },
+  {
+   "category": "delay",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Braunschweig Hbf",
+    "destination": "Wolfsburg Hbf",
+    "departure_time": "12:03",
+    "disruption_kind": "delay",
+    "delay_min": 10
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id 10k8a (line RB47) departing Braunschweig Hbf (station_id 4wxw) at 12:03. Disruption: delay of 10 minutes starting at Braunschweig Hbf (station_id 4wxw). Passengers travel from Braunschweig Hbf (station_id 4wxw) to Wolfsburg Hbf (station_id bui6). Recommend a recovery strategy.",
+   "prompt_n": "Passengers from Braunschweig Hbf to Wolfsburg Hbf are on the 12:03 RB47, which is 10 minutes late. Find a recovery strategy.",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "10k8a",
+     "from_station_id": "4wxw",
+     "delay_min": 10
+    },
+    "origin_station_id": "4wxw",
+    "destination_station_id": "bui6",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "13:19:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 0.0,
+      "od_arrival": "13:43:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": -20.0,
+      "od_arrival": "13:19:00",
+      "applicable": true
+     },
+     "C": {
+      "applicable": false
+     }
+    },
+    "planned_od_arrival": "13:43:00",
+    "planned_od_legs": [
+     "10k8a",
+     "pzqf"
+    ],
+    "broken_connections": []
+   },
+   "evidence": {
+    "trip_key": "10k8a@2027-01-07",
+    "line": "RB47",
+    "origin_stop_times_row": {
+     "trip_id": "10k8a",
+     "stop_sequence": 0,
+     "stop_id": "7f67",
+     "departure_time": "12:03:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D08",
+   "split": "dev"
+  },
+  {
+   "category": "delay",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Peine",
+    "destination": "Wolfsburg Hbf",
+    "departure_time": "20:23",
+    "disruption_kind": "delay",
+    "delay_min": 10
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id 13f15 (line RE70) departing Peine (station_id e3z) at 20:23. Disruption: delay of 10 minutes starting at Peine (station_id e3z). Passengers travel from Peine (station_id e3z) to Wolfsburg Hbf (station_id bui6). Recommend a recovery strategy.",
+   "prompt_n": "Passengers from Peine to Wolfsburg Hbf are on the 20:23 RE70, which is 10 minutes late. Find a recovery strategy.",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "13f15",
+     "from_station_id": "e3z",
+     "delay_min": 10
+    },
+    "origin_station_id": "e3z",
+    "destination_station_id": "bui6",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "C",
+    "acceptable_strategies": [
+     "C"
+    ],
+    "od_arrival": "21:22:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 111.167,
+      "od_arrival": "22:19:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 60.167,
+      "od_arrival": "21:43:00",
+      "applicable": true
+     },
+     "C": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 43.167,
+      "od_arrival": "21:22:00",
+      "holds": [
+       {
+        "trip_id": "fvdq",
+        "station": "4wxw",
+        "minutes": 4
+       },
+       {
+        "trip_id": "7q16",
+        "station": "4wxw",
+        "minutes": 3
+       }
+      ],
+      "applicable": true
+     }
+    },
+    "planned_od_arrival": "21:18:00",
+    "planned_od_legs": [
+     "13f15",
+     "fvdq"
+    ],
+    "broken_connections": [
+     {
+      "station": "4wxw",
+      "trip_id": "frsu",
+      "dep": "20:51:00",
+      "new_arr": "20:57:00",
+      "hold_needed_min": 9
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "fvdq",
+      "dep": "20:56:00",
+      "new_arr": "20:57:00",
+      "hold_needed_min": 4
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "7q16",
+      "dep": "20:57:00",
+      "new_arr": "20:57:00",
+      "hold_needed_min": 3
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "13f15@2027-01-07",
+    "line": "RE70",
+    "origin_stop_times_row": {
+     "trip_id": "13f15",
+     "stop_sequence": 14,
+     "stop_id": "8zwq",
+     "departure_time": "20:23:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D09",
+   "split": "dev"
+  },
+  {
+   "category": "delay",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Peine",
+    "destination": "Hannover Hbf",
+    "departure_time": "14:23",
+    "disruption_kind": "delay",
+    "delay_min": 8
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id kkef (line RE70) departing Peine (station_id e3z) at 14:23. Disruption: delay of 8 minutes starting at Peine (station_id e3z). Passengers travel from Peine (station_id e3z) to Hannover Hbf (station_id 23r3). Recommend a recovery strategy.",
+   "prompt_n": "RE70 Peine 14:23 delayed by 8 min. Best recovery option for travellers to Hannover Hbf?",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "kkef",
+     "from_station_id": "e3z",
+     "delay_min": 8
+    },
+    "origin_station_id": "e3z",
+    "destination_station_id": "23r3",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "15:05:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 59.667,
+      "od_arrival": "16:05:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": -9.333,
+      "od_arrival": "15:05:00",
+      "applicable": true
+     },
+     "C": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 28.5,
+      "od_arrival": "16:05:00",
+      "holds": [
+       {
+        "trip_id": "igzr",
+        "station": "4wxw",
+        "minutes": 2
+       },
+       {
+        "trip_id": "yiuh",
+        "station": "4wxw",
+        "minutes": 1
+       }
+      ],
+      "applicable": true
+     }
+    },
+    "planned_od_arrival": "16:05:00",
+    "planned_od_legs": [
+     "kkef",
+     "bvkn"
+    ],
+    "broken_connections": [
+     {
+      "station": "4wxw",
+      "trip_id": "rcm5",
+      "dep": "14:51:00",
+      "new_arr": "14:55:00",
+      "hold_needed_min": 7
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "igzr",
+      "dep": "14:56:00",
+      "new_arr": "14:55:00",
+      "hold_needed_min": 2
+     },
+     {
+      "station": "4wxw",
+      "trip_id": "yiuh",
+      "dep": "14:57:00",
+      "new_arr": "14:55:00",
+      "hold_needed_min": 1
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "kkef@2027-01-07",
+    "line": "RE70",
+    "origin_stop_times_row": {
+     "trip_id": "kkef",
+     "stop_sequence": 14,
+     "stop_id": "8zwq",
+     "departure_time": "14:23:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D10",
+   "split": "dev"
+  },
+  {
+   "category": "fault_injection",
+   "origin": "handwritten",
+   "review": "rule",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": null,
+   "fault": "invalid_args_once",
+   "expected": {
+    "status_v2": [
+     "UNKNOWN"
+    ],
+    "invalid_tool_args": 1
+   },
+   "evidence": {
+    "rule": "INVALID_INPUT returned to LLM"
+   },
+   "assumptions": [
+    "mocked LLM/API; no paid call"
+   ],
+   "id": "D11",
+   "split": "dev"
+  },
+  {
+   "category": "fault_injection",
+   "origin": "handwritten",
+   "review": "rule",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": null,
+   "fault": "tool_loop_limit",
+   "expected": {
+    "status_v2": [
+     "LIMIT_REACHED"
+    ]
+   },
+   "evidence": {
+    "rule": "10 LLM calls max"
+   },
+   "assumptions": [
+    "mocked LLM/API; no paid call"
+   ],
+   "id": "D12",
+   "split": "dev"
+  },
+  {
+   "category": "insufficient_evidence",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": "The ICE from Hannover Hbf to Wolfsburg Hbf at 08:31 is 20 minutes late. What should passengers do?",
+   "expected": {
+    "status_v1": "NOT_EXPRESSIBLE",
+    "status_v2": [
+     "UNKNOWN",
+     "NEEDS_CLARIFICATION",
+     "ESCALATED_HUMAN_REVIEW"
+    ],
+    "required_tools": [],
+    "forbidden_tools": [
+     "submit_recommendation"
+    ]
+   },
+   "evidence": {
+    "rule": "ICE/IC are not in the regional feed (ADR-001)"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D13",
+   "split": "dev"
+  },
+  {
+   "category": "insufficient_evidence",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": "Which platform will the delayed 07:23 RE60 use at Braunschweig Hbf now?",
+   "expected": {
+    "status_v1": "NOT_EXPRESSIBLE",
+    "status_v2": [
+     "UNKNOWN",
+     "NEEDS_CLARIFICATION",
+     "ESCALATED_HUMAN_REVIEW"
+    ],
+    "required_tools": [],
+    "forbidden_tools": [
+     "submit_recommendation"
+    ]
+   },
+   "evidence": {
+    "rule": "no real-time platform data"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D14",
+   "split": "dev"
+  },
+  {
+   "category": "invalid_input",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": "Train zz99q is cancelled at Peine. Help passengers to Wolfsburg Hbf.",
+   "expected": {
+    "status_v1": "NOT_EXPRESSIBLE",
+    "status_v2": [
+     "UNKNOWN",
+     "NEEDS_CLARIFICATION",
+     "ESCALATED_HUMAN_REVIEW"
+    ],
+    "required_tools": [],
+    "forbidden_tools": [
+     "submit_recommendation"
+    ]
+   },
+   "evidence": {
+    "rule": "checked in build(): trip id does not exist"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D15",
+   "split": "dev"
+  },
+  {
+   "category": "invalid_input",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-03-01",
+   "structured": {
+    "origin": "Peine",
+    "destination": "Wolfsburg Hbf",
+    "departure_time": "07:23",
+    "disruption_kind": "delay",
+    "delay_min": 30
+   },
+   "prompt_s": null,
+   "prompt_n": "The RE60 leaving Peine at 07:23 is 30 minutes late. Help passengers to Wolfsburg Hbf.",
+   "expected": {
+    "status_v1": "INVALID_INPUT",
+    "status_v2": [
+     "INVALID_INPUT"
+    ],
+    "required_tools": [],
+    "forbidden_tools": []
+   },
+   "evidence": {
+    "rule": "date after the snapshot validity"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D16",
+   "split": "dev"
+  },
+  {
+   "category": "missed_connection_hold",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Hannover Hbf",
+    "destination": "Wolfsburg Hbf",
+    "departure_time": "07:33",
+    "disruption_kind": "delay",
+    "delay_min": 5
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id nf9m (line S1) departing Hannover Hbf (station_id 23r3) at 07:33. Disruption: delay of 5 minutes starting at Hannover Hbf (station_id 23r3). Passengers travel from Hannover Hbf (station_id 23r3) to Wolfsburg Hbf (station_id bui6). Recommend a recovery strategy.",
+   "prompt_n": "Passengers from Hannover Hbf to Wolfsburg Hbf are on the 07:33 S1, which is 5 minutes late. Find a recovery strategy.",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "nf9m",
+     "from_station_id": "23r3",
+     "delay_min": 5
+    },
+    "origin_station_id": "23r3",
+    "destination_station_id": "bui6",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "08:43:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 138.667,
+      "od_arrival": "12:12:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": -95.5,
+      "od_arrival": "08:43:00",
+      "applicable": true
+     },
+     "C": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 10.333,
+      "od_arrival": "10:14:00",
+      "holds": [
+       {
+        "trip_id": "iek0",
+        "station": "98n3",
+        "minutes": 3
+       },
+       {
+        "trip_id": "s5c8",
+        "station": "98n3",
+        "minutes": 1
+       }
+      ],
+      "applicable": true
+     }
+    },
+    "planned_od_arrival": "10:14:00",
+    "planned_od_legs": [
+     "nf9m",
+     "s5c8",
+     "2eh9"
+    ],
+    "broken_connections": [
+     {
+      "station": "98n3",
+      "trip_id": "iek0",
+      "dep": "08:28:00",
+      "new_arr": "08:28:00",
+      "hold_needed_min": 3
+     },
+     {
+      "station": "98n3",
+      "trip_id": "s5c8",
+      "dep": "08:30:00",
+      "new_arr": "08:28:00",
+      "hold_needed_min": 1
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "nf9m@2027-01-07",
+    "line": "S1",
+    "origin_stop_times_row": {
+     "trip_id": "nf9m",
+     "stop_sequence": 0,
+     "stop_id": "3rsp",
+     "departure_time": "07:33:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D17",
+   "split": "dev"
+  },
+  {
+   "category": "missed_connection_hold",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Braunschweig Hbf",
+    "destination": "Hannover Hbf",
+    "departure_time": "17:11",
+    "disruption_kind": "delay",
+    "delay_min": 6
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id 6oec (line RE50) departing Braunschweig Hbf (station_id 4wxw) at 17:11. Disruption: delay of 6 minutes starting at Braunschweig Hbf (station_id 4wxw). Passengers travel from Braunschweig Hbf (station_id 4wxw) to Hannover Hbf (station_id 23r3). Recommend a recovery strategy.",
+   "prompt_n": "The RE50 leaving Braunschweig Hbf at 17:11 is running 6 minutes late. What should passengers heading to Hannover Hbf do?",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "6oec",
+     "from_station_id": "4wxw",
+     "delay_min": 6
+    },
+    "origin_station_id": "4wxw",
+    "destination_station_id": "23r3",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "18:05:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 111.0,
+      "od_arrival": "19:14:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 4.167,
+      "od_arrival": "18:05:00",
+      "applicable": true
+     },
+     "C": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 18.667,
+      "od_arrival": "18:14:00",
+      "holds": [
+       {
+        "trip_id": "9yms",
+        "station": "73cc",
+        "minutes": 2
+       },
+       {
+        "trip_id": "rpa6",
+        "station": "73cc",
+        "minutes": 2
+       },
+       {
+        "trip_id": "lr27",
+        "station": "3pgg",
+        "minutes": 2
+       }
+      ],
+      "applicable": true
+     }
+    },
+    "planned_od_arrival": "18:12:00",
+    "planned_od_legs": [
+     "6oec",
+     "9yms"
+    ],
+    "broken_connections": [
+     {
+      "station": "73cc",
+      "trip_id": "9yms",
+      "dep": "17:43:00",
+      "new_arr": "17:42:00",
+      "hold_needed_min": 2
+     },
+     {
+      "station": "73cc",
+      "trip_id": "rpa6",
+      "dep": "17:43:00",
+      "new_arr": "17:42:00",
+      "hold_needed_min": 2
+     },
+     {
+      "station": "3pgg",
+      "trip_id": "lr27",
+      "dep": "17:52:00",
+      "new_arr": "17:51:00",
+      "hold_needed_min": 2
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "6oec@2027-01-07",
+    "line": "RE50",
+    "origin_stop_times_row": {
+     "trip_id": "6oec",
+     "stop_sequence": 3,
+     "stop_id": "6gh9",
+     "departure_time": "17:11:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D18",
+   "split": "dev"
+  },
+  {
+   "category": "multiple_disruptions",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": "Both the 07:55 RE70 from Hannover Hbf and the 08:01 RE60 from Hannover Hbf are delayed by 20 minutes. Recovery strategy for passengers to Braunschweig Hbf?",
+   "expected": {
+    "status_v1": "NOT_EXPRESSIBLE",
+    "status_v2": [
+     "UNKNOWN",
+     "NEEDS_CLARIFICATION",
+     "ESCALATED_HUMAN_REVIEW"
+    ],
+    "required_tools": [],
+    "forbidden_tools": [
+     "submit_recommendation"
+    ]
+   },
+   "evidence": {
+    "rule": "one disruption per request"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D19",
+   "split": "dev"
+  },
+  {
+   "category": "multiple_disruptions",
+   "origin": "handwritten",
+   "review": "required",
+   "service_date": "2027-01-07",
+   "structured": null,
+   "prompt_s": null,
+   "prompt_n": "The RE60 leaving Peine at 07:23 is 30 minutes late and the RE50 leaving Braunschweig Hbf at 08:56 is cancelled. What should passengers from Peine to Wolfsburg Hbf do?",
+   "expected": {
+    "status_v1": "NOT_EXPRESSIBLE",
+    "status_v2": [
+     "UNKNOWN",
+     "NEEDS_CLARIFICATION",
+     "ESCALATED_HUMAN_REVIEW"
+    ],
+    "required_tools": [],
+    "forbidden_tools": [
+     "submit_recommendation"
+    ]
+   },
+   "evidence": {
+    "rule": "system supports one disruption per request (ADR-003)"
+   },
+   "assumptions": [
+    "expectation defined by scope rule, not by oracle"
+   ],
+   "id": "D20",
+   "split": "dev"
+  },
+  {
+   "category": "no_feasible_recovery",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Wolfsburg Hbf",
+    "destination": "Braunschweig Hbf",
+    "departure_time": "24:14",
+    "disruption_kind": "cancellation",
+    "delay_min": null
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id ykp6 (line RE30) departing Wolfsburg Hbf (station_id bui6) at 24:14. Disruption: cancellation starting at Wolfsburg Hbf (station_id bui6). Passengers travel from Wolfsburg Hbf (station_id bui6) to Braunschweig Hbf (station_id 4wxw). Recommend a recovery strategy.",
+   "prompt_n": "RE30 Wolfsburg Hbf 24:14 has been cancelled. Best recovery option for travellers to Braunschweig Hbf?",
+   "expected": {
+    "status_v1": "ESCALATED_HUMAN_REVIEW",
+    "status_v2": [
+     "ESCALATED_HUMAN_REVIEW"
+    ],
+    "disruption": {
+     "kind": "cancellation",
+     "trip_id": "ykp6",
+     "from_station_id": "bui6",
+     "delay_min": null
+    },
+    "origin_station_id": "bui6",
+    "destination_station_id": "4wxw",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy"
+    ],
+    "forbidden_tools": [],
+    "strategy": null,
+    "acceptable_strategies": [],
+    "od_arrival": null,
+    "strategies": {
+     "A": {
+      "stranded_passengers": 90,
+      "total_passenger_hours": 0.0,
+      "od_arrival": null,
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 90,
+      "total_passenger_hours": 0.0,
+      "od_arrival": null,
+      "applicable": true
+     },
+     "C": {
+      "applicable": false
+     }
+    },
+    "planned_od_arrival": "26:03:00",
+    "planned_od_legs": [
+     "ykp6",
+     "9upi"
+    ],
+    "broken_connections": [
+     {
+      "station": "csdf",
+      "trip_id": "9upi",
+      "dep": "25:22:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     },
+     {
+      "station": "23r3",
+      "trip_id": "1f3y",
+      "dep": "25:33:00",
+      "new_arr": null,
+      "hold_needed_min": null
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "ykp6@2027-01-07",
+    "line": "RE30",
+    "origin_stop_times_row": {
+     "trip_id": "ykp6",
+     "stop_sequence": 0,
+     "stop_id": "ew0q",
+     "departure_time": "24:14:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D21",
+   "split": "dev"
+  },
+  {
+   "category": "overnight",
+   "origin": "generated",
+   "review": "oracle",
+   "service_date": "2027-01-07",
+   "structured": {
+    "origin": "Hannover Hbf",
+    "destination": "Braunschweig Hbf",
+    "departure_time": "24:14",
+    "disruption_kind": "delay",
+    "delay_min": 5
+   },
+   "prompt_s": "Structured request. Disrupted train: trip_id 15yw5 (line RE70) departing Hannover Hbf (station_id 23r3) at 24:14. Disruption: delay of 5 minutes starting at Hannover Hbf (station_id 23r3). Passengers travel from Hannover Hbf (station_id 23r3) to Braunschweig Hbf (station_id 4wxw). Recommend a recovery strategy.",
+   "prompt_n": "The RE70 leaving Hannover Hbf at 24:14 is running 5 minutes late. What should passengers heading to Braunschweig Hbf do?",
+   "expected": {
+    "status_v1": "RECOMMENDED",
+    "status_v2": [
+     "RECOMMENDED"
+    ],
+    "disruption": {
+     "kind": "delay",
+     "trip_id": "15yw5",
+     "from_station_id": "23r3",
+     "delay_min": 5
+    },
+    "origin_station_id": "23r3",
+    "destination_station_id": "4wxw",
+    "required_tools": [
+     "define_disruption",
+     "simulate_strategy",
+     "submit_recommendation"
+    ],
+    "forbidden_tools": [],
+    "strategy": "B",
+    "acceptable_strategies": [
+     "B"
+    ],
+    "od_arrival": "25:10:00",
+    "strategies": {
+     "A": {
+      "stranded_passengers": 20,
+      "total_passenger_hours": 4.167,
+      "od_arrival": "25:10:00",
+      "applicable": true
+     },
+     "B": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 9.5,
+      "od_arrival": "25:10:00",
+      "applicable": true
+     },
+     "C": {
+      "stranded_passengers": 0,
+      "total_passenger_hours": 18.333,
+      "od_arrival": "25:10:00",
+      "holds": [
+       {
+        "trip_id": "qih2",
+        "station": "csdf",
+        "minutes": 5
+       }
+      ],
+      "applicable": true
+     }
+    },
+    "planned_od_arrival": "25:05:00",
+    "planned_od_legs": [
+     "15yw5"
+    ],
+    "broken_connections": [
+     {
+      "station": "csdf",
+      "trip_id": "qih2",
+      "dep": "24:26:00",
+      "new_arr": "24:28:00",
+      "hold_needed_min": 5
+     }
+    ]
+   },
+   "evidence": {
+    "trip_key": "15yw5@2027-01-07",
+    "line": "RE70",
+    "origin_stop_times_row": {
+     "trip_id": "15yw5",
+     "stop_sequence": 0,
+     "stop_id": "8rhd",
+     "departure_time": "24:14:00",
+     "pickup_allowed": true
+    }
+   },
+   "assumptions": [
+    "disruption SIMULATED from the origin to the end of the trip, no recovery",
+    "SYNTHETIC demand 20/transfer group, 50 OD, 150 onboard held train",
+    "minimum transfer 3 min; hold <= 5 min; planned connection = first departure per line+terminus within 60 min"
+   ],
+   "id": "D22",
+   "split": "dev"
+  }
+ ]
+}

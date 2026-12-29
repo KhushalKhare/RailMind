@@ -1,0 +1,12 @@
+agency_id,agency_name,agency_url,agency_timezone,agency_lang
+1d,800295 DB Regio AG Nord,https://www.bahn.de,Europe/Berlin,de
+37,800489 DB Regio AG Südost,https://www.bahn.de,Europe/Berlin,de
+39,DB Regio AG Südost,https://www.bahn.de,Europe/Berlin,de
+3w,WestfalenBahn,https://www.bahn.de,Europe/Berlin,de
+4e,enno,https://www.bahn.de,Europe/Berlin,de
+4m,800248 DB Regio AG Nord,https://www.bahn.de,Europe/Berlin,de
+4r,8002A3 DB Regio AG Nord,https://www.bahn.de,Europe/Berlin,de
+5a,metronom,https://www.bahn.de,Europe/Berlin,de
+5b,DB Regio AG Nord,https://www.bahn.de,Europe/Berlin,de
+5k,erixx,https://www.bahn.de,Europe/Berlin,de
+g,S-Bahn Hannover,https://www.bahn.de,Europe/Berlin,de

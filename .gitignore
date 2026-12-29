@@ -1,0 +1,53 @@
+# secrets
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# large / regenerable data (raw snapshots are tracked by SHA-256 in docs, not in git)
+data/raw/
+data/processed/
+
+# agent run logs
+logs/
+
+.env
+
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+data/raw/
+*.log
+
+# local monitoring: persistent metrics store and generated Grafana secret
+data/metrics/
+monitoring/secrets/
+secrets/
+# frontend and test artifacts
+node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+.coverage
+htmlcov/
+coverage.xml
+junit*.xml
+report.xml
+# database backups
+data/backups/
+
+# not published: design docs, bug log, evaluation notes and results (kept locally)
+/docs/*
+!/docs/openapi.json
+/BUG_LOG.md
+data/eval_runs/
+data/interim/
+# stray files from an earlier mistyped git command (delete locally when convenient)
+/--exclude-standard
+/-files --others --exclude-standard

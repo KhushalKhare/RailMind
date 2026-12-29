@@ -1,0 +1,2 @@
+# migration checksums hash raw bytes: keep SQL files LF on every checkout
+*.sql text eol=lf
