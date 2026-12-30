@@ -91,8 +91,6 @@ powershell -ExecutionPolicy Bypass -File scripts\stack.ps1 down     # stop; data
 | --- | --- |
 | Web app | http://127.0.0.1:8080 |
 | API docs | http://127.0.0.1:8000/docs |
-| Grafana | http://127.0.0.1:3000 |
-| Prometheus | http://127.0.0.1:9090 |
 | Jaeger | http://127.0.0.1:16686 |
 
 All ports are bound to `127.0.0.1`. To use RailMind from another machine, open an SSH tunnel.
