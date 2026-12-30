@@ -25,7 +25,7 @@ from railmind.config import PROJECT_ROOT
 from railmind.observability import enable_persistent_metrics
 
 log = logging.getLogger("railmind.api")
-ERRORS = {s: {"model": ErrorOut} for s in (401, 404, 409, 413, 422, 500)}
+ERRORS = {s: {"model": ErrorOut} for s in (401, 404, 409, 413, 422, 429, 500)}
 
 
 def request_text(e: dict) -> str:
@@ -125,6 +125,11 @@ def create_app(settings: ApiSettings | None = None, *, execute=None) -> FastAPI:
         if not hmac.compare_digest(given.encode(), settings.api_key.encode()):
             raise ApiError(401, "UNAUTHORIZED", "missing or invalid API key")
 
+    async def require_capacity():
+        """Bound queued + running agent runs: each one costs LLM tokens in groq mode."""
+        if await asyncio.to_thread(repo.open_run_count) >= settings.max_open_runs:
+            raise ApiError(429, "TOO_MANY_RUNS", "too many runs are queued or running; retry later")
+
     api = APIRouter(prefix="/api/v1", dependencies=[Depends(require_key)], responses=ERRORS)
 
     @api.post("/disruptions", response_model=DisruptionOut, status_code=202,
@@ -138,6 +143,13 @@ def create_app(settings: ApiSettings | None = None, *, execute=None) -> FastAPI:
             raise ApiError(422, "VALIDATION_ERROR", "request validation failed",
                            [{"loc": ["body", "service_date"], "msg": f"outside the timetable validity {lo}..{hi}",
                              "type": "value_error"}])
+        unknown = await asyncio.to_thread(repo.unknown_stations, [event.origin, event.destination])
+        if unknown:
+            raise ApiError(422, "VALIDATION_ERROR", "request validation failed",
+                           [{"loc": ["body", f], "msg": "no such station in the active timetable",
+                             "type": "value_error"} for f in ("origin", "destination")
+                            if getattr(event, f) in unknown])
+        await require_capacity()
         payload = event.model_dump(mode="json")
         try:
             created, d = await asyncio.to_thread(repo.create_event_and_run, payload, llm_mode=settings.llm_mode,
@@ -182,6 +194,7 @@ def create_app(settings: ApiSettings | None = None, *, execute=None) -> FastAPI:
     @api.post("/runs/{run_id}/resume", response_model=RunOut, status_code=202)
     async def resume(run_id: str, body: ResumeIn):
         await _run(run_id)
+        await require_capacity()
         run = await asyncio.to_thread(repo.resume_run, _uuid(run_id), body.answer)
         if run is None:
             raise ApiError(409, "INVALID_STATE_TRANSITION", "only a completed NEEDS_CLARIFICATION run can be resumed")

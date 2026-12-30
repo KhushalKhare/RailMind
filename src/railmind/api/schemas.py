@@ -6,9 +6,11 @@ data is REAL (pinned GTFS dataset). An approval records a decision only.
 from __future__ import annotations
 
 import datetime as dt
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+
+from railmind.api.guardrails import agent_text, clean_text
 
 FinalStatus = Literal["RECOMMENDED", "ESCALATED_HUMAN_REVIEW", "NEEDS_CLARIFICATION", "UNKNOWN", "ERROR",
                       "LIMIT_REACHED", "INVALID_INPUT"]
@@ -18,6 +20,9 @@ DECISION_NOTE = "Decision recorded only. No railway operation was executed."
 
 # Station names go into the agent request text: letters (any script), digits, space and . , ' ( ) / -
 _NAME = r"^[\w .,'()/-]+$"
+# guardrails.py: AgentText reaches the LLM (phrase-screened); StoredText is only stored and displayed
+AgentText = Annotated[str, AfterValidator(agent_text)]
+StoredText = Annotated[str, AfterValidator(lambda v: clean_text(v, multiline=True))]
 
 
 class _In(BaseModel):
@@ -30,8 +35,8 @@ class DisruptionEventIn(_In):
                           description="Client idempotency key")
     source: Literal["simulator", "operator"]
     service_date: dt.date = Field(description="Must be covered by the active timetable dataset")
-    origin: str = Field(min_length=1, max_length=80, pattern=_NAME, description="Station name")
-    destination: str = Field(min_length=1, max_length=80, pattern=_NAME, description="Station name")
+    origin: AgentText = Field(min_length=1, max_length=80, pattern=_NAME, description="Station name")
+    destination: AgentText = Field(min_length=1, max_length=80, pattern=_NAME, description="Station name")
     departure_time: str = Field(pattern=r"^([0-3][0-9]|4[0-7]):[0-5][0-9]$",
                                 description="Scheduled departure at origin, HH:MM (GTFS hours 00..47)")
     line: str | None = Field(None, min_length=1, max_length=16, pattern=r"^[A-Za-z0-9 ]+$")
@@ -49,11 +54,11 @@ class DisruptionEventIn(_In):
 
 class ApprovalIn(_In):
     operator: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._ -]+$")
-    comment: str | None = Field(None, max_length=500)
+    comment: StoredText | None = Field(None, max_length=500)
 
 
 class ResumeIn(_In):
-    answer: str = Field(min_length=1, max_length=500,
+    answer: AgentText = Field(min_length=1, max_length=500,
                         description="The operator's answer to the clarification question")
 
 

@@ -185,6 +185,25 @@ class Repository:
             return conn.execute("SELECT d.validity_start, d.validity_end FROM railmind.active_dataset a "
                                 "JOIN railmind.dataset_version d ON d.dataset_id = a.dataset_id").fetchone()
 
+    def unknown_stations(self, names: list[str]) -> list[str]:
+        """Names with no stop in the active dataset, matched as resolve_station does (substring, case
+        ignored, 'Hauptbahnhof' = 'Hbf'). Ambiguous names are known: the agent asks which one is meant."""
+        unknown = []
+        with self.pool.connection() as conn:
+            for name in dict.fromkeys(names):
+                esc = name.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
+                pats = [f"%{esc}%", f"%{esc.replace('Hauptbahnhof', 'Hbf').replace('hauptbahnhof', 'Hbf')}%"]
+                if not conn.execute("SELECT EXISTS (SELECT 1 FROM gtfs.stops s JOIN railmind.active_dataset a "
+                                    "ON a.dataset_id = s.dataset_id WHERE s.stop_name ILIKE ANY(%s)) AS ok",
+                                    (pats,)).fetchone()["ok"]:
+                    unknown.append(name)
+        return unknown
+
+    def open_run_count(self) -> int:
+        with self.pool.connection() as conn:
+            return conn.execute("SELECT count(*) AS n FROM ops.agent_run "
+                                "WHERE status IN ('queued', 'running')").fetchone()["n"]
+
     def ready_checks(self) -> dict:
         checks = {"database": False, "migrations": False, "checkpointer": False, "dataset": False}
         try:

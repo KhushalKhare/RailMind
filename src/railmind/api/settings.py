@@ -22,6 +22,7 @@ class ApiSettings:
     groq_model: str = "openai/gpt-oss-120b"
     groq_timeout_s: float = 30.0
     max_concurrent_runs: int = 2
+    max_open_runs: int = 20                     # queued + running; more is refused with 429 (cost and DoS bound)
     host: str = "127.0.0.1"
     port: int = 8000
     metrics_dir: str | None = "data/metrics/store/api"     # None = persistent metrics off
@@ -43,6 +44,8 @@ class ApiSettings:
             raise SettingsError("RAILMIND_LLM_MODE=groq needs GROQ_API_KEY")
         if not 1 <= self.max_concurrent_runs <= 16:
             raise SettingsError("RAILMIND_API_MAX_CONCURRENT_RUNS must be 1..16")
+        if not self.max_concurrent_runs <= self.max_open_runs <= 1000:
+            raise SettingsError("RAILMIND_API_MAX_OPEN_RUNS must be between the concurrency limit and 1000")
 
     @classmethod
     def from_env(cls) -> "ApiSettings":
@@ -58,6 +61,7 @@ class ApiSettings:
                 groq_api_key=base.groq_api_key.get_secret_value() if base.groq_api_key else None,
                 groq_model=base.groq_model, groq_timeout_s=base.groq_timeout_s,
                 max_concurrent_runs=int(env.get("RAILMIND_API_MAX_CONCURRENT_RUNS", "2")),
+                max_open_runs=int(env.get("RAILMIND_API_MAX_OPEN_RUNS", "20")),
                 host=env.get("RAILMIND_API_HOST", "127.0.0.1"),
                 port=int(env.get("RAILMIND_API_PORT", "8000")),
                 metrics_dir=None if metrics.lower() == "off" else metrics,

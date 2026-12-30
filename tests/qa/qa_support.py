@@ -51,7 +51,7 @@ PEINE_EVENT = {                                     # the reference scenario (go
 }
 TERMINAL_RUN = {"completed", "failed"}
 ERROR_CODES = {"UNAUTHORIZED", "NOT_FOUND", "DUPLICATE_EVENT_CONFLICT", "INVALID_STATE_TRANSITION",
-               "PAYLOAD_TOO_LARGE", "VALIDATION_ERROR", "NOT_READY", "INTERNAL"}
+               "PAYLOAD_TOO_LARGE", "VALIDATION_ERROR", "TOO_MANY_RUNS", "NOT_READY", "INTERNAL"}
 
 
 RUN_ID = uuid.uuid4().hex[:8]                       # unique event_ids per session: ops tables are never truncated

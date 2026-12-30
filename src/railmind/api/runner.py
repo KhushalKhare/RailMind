@@ -185,7 +185,9 @@ class Runner:
             ans["trace_id"] = tracing.current_trace_id()
         else:
             secrets = [s.groq_api_key] if s.llm_mode == "groq" and s.groq_api_key else []
-            ans = run_turn(graph, llm, s.database_url, run["input_text"],
+            from railmind.api.guardrails import as_operator_data
+            text = as_operator_data(run["input_text"]) if answer is not None else run["input_text"]
+            ans = run_turn(graph, llm, s.database_url, text,
                            service_date=dt.date.fromisoformat(event["service_date"]), thread_id=run["thread_id"],
                            secrets=secrets, log_path=s.run_log_path,
                            log_extra={"api_run_id": str(run["id"]), "llm_mode": s.llm_mode})
